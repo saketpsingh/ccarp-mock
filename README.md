@@ -1,4 +1,4 @@
-# Anthropic-Professional Mock Test
+# Claude Certified Architect Professional - Mock Test
 
 A local mock-test web app built from a question-bank PDF (`Anthropic-CCAR-P.pdf`, 126 questions).
 React 18 + Vite + Tailwind on the front, Node/Express on the back, JSON files for storage.
