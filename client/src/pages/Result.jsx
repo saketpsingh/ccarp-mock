@@ -79,11 +79,11 @@ export default function Result() {
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Link className="btn-primary" to={`/review/${a.id}`}>Review answers</Link>
-        <Link className="btn-secondary" to={`/analytics/${a.id}`}>Analytics</Link>
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <Link className="btn-primary text-center" to={`/review/${a.id}`}>Review answers</Link>
+        <Link className="btn-secondary text-center" to={`/analytics/${a.id}`}>Analytics</Link>
         <button className="btn-secondary" onClick={() => exportPdf(a)}>Export PDF</button>
-        <Link className="btn-secondary ml-auto" to="/">New test</Link>
+        <Link className="btn-secondary text-center sm:ml-auto" to="/">New test</Link>
       </div>
     </div>
   );

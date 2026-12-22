@@ -51,7 +51,7 @@ export default function Search() {
   const pages = Math.max(1, Math.ceil(results.total / PAGE));
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Search Questions</h1>
@@ -89,9 +89,9 @@ export default function Search() {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap gap-3">
+        <div className="grid min-w-0 grid-cols-1 gap-3 sm:flex sm:flex-wrap">
           <select
-            className="input min-w-[180px]"
+            className="input w-full min-w-0 sm:w-auto sm:min-w-[180px] sm:max-w-[280px]"
             value={bankId}
             onChange={(e) => { setBankId(e.target.value); setPage(1); }}
           >
@@ -101,7 +101,7 @@ export default function Search() {
             ))}
           </select>
           <select
-            className="input min-w-[180px]"
+            className="input w-full min-w-0 sm:w-auto sm:min-w-[180px] sm:max-w-[280px]"
             value={category}
             onChange={(e) => { setCategory(e.target.value); setPage(1); }}
           >
@@ -151,7 +151,7 @@ export default function Search() {
               >
                 {/* Question Header */}
                 <button
-                  className="flex w-full items-start gap-3 p-4 text-left hover:bg-slate-50 dark:hover:bg-slate-750"
+                  className="flex w-full items-start gap-3 p-4 text-left hover:bg-slate-50 dark:hover:bg-slate-700"
                   onClick={() => setExpanded(isOpen ? null : `${item.bankId}-${q.id}`)}
                 >
                   <span className="shrink-0 rounded bg-indigo-100 px-2 py-1 font-mono text-xs font-medium text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200">

@@ -63,12 +63,14 @@ export default function Analytics() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">Analytics</h1>
-        <select className="input !py-1" value={a.id} onChange={(e) => nav(`/analytics/${e.target.value}`)}>
+      <div className="space-y-3 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+        <div className="flex items-center justify-between sm:contents">
+          <h1 className="text-xl font-semibold">Analytics</h1>
+          <Link className="btn-secondary !py-1 sm:order-last sm:ml-auto" to={`/result/${a.id}`}>Result</Link>
+        </div>
+        <select className="input !py-1 w-full min-w-0 sm:w-auto sm:max-w-[280px]" value={a.id} onChange={(e) => nav(`/analytics/${e.target.value}`)}>
           {history.map((h) => <option key={h.id} value={h.id}>{new Date(h.finishedAt).toLocaleString()} — {h.percent}%</option>)}
         </select>
-        <Link className="btn-secondary ml-auto !py-1" to={`/result/${a.id}`}>Result</Link>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <ChartBox title="Outcome" type="doughnut" data={outcome} />

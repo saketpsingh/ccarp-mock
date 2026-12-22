@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { useTheme } from './components/Theme.jsx';
 import { EXAM } from './lib/config.js';
@@ -20,11 +20,12 @@ const navItems = [
   { to: '/admin', label: 'Admin', icon: '⚙️' },
 ];
 
-function NavItem({ to, label, icon, end }) {
+function NavItem({ to, label, icon, end, onClick }) {
   return (
     <NavLink
       to={to}
       end={end}
+      onClick={onClick}
       className={({ isActive }) =>
         `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 ${
           isActive
@@ -57,16 +58,17 @@ export default function App() {
   const { dark, toggle } = useTheme();
   const location = useLocation();
   const isTestPage = location.pathname === '/test';
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+    <div className="min-h-screen overflow-x-hidden bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
       {/* Header - hidden during test */}
       {!isTestPage && (
         <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/80 backdrop-blur-lg dark:border-slate-700/80 dark:bg-slate-900/80">
-          <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
+          <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:gap-4">
             {/* Logo */}
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 text-lg font-bold text-white shadow-md">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 text-base font-bold text-white shadow-md sm:h-9 sm:w-9 sm:text-lg">
                 C
               </div>
               <div className="hidden sm:block">
@@ -75,27 +77,55 @@ export default function App() {
               </div>
             </div>
 
-            {/* Navigation */}
-            <nav className="ml-6 flex flex-wrap gap-1">
+            {/* Desktop Navigation */}
+            <nav className="ml-4 hidden gap-1 md:flex lg:ml-6">
               {navItems.map((item) => (
                 <NavItem key={item.to} {...item} />
               ))}
             </nav>
 
+            {/* Mobile Menu Button */}
+            <button
+              className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-all hover:bg-slate-50 md:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? (
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              )}
+            </button>
+
             {/* Theme Toggle */}
             <button
-              className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-lg transition-all hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-lg transition-all hover:bg-slate-50 md:ml-auto dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
               onClick={toggle}
               aria-label="Toggle dark mode"
             >
               {dark ? '☀️' : '🌙'}
             </button>
           </div>
+
+          {/* Mobile Navigation */}
+          {mobileMenuOpen && (
+            <nav className="border-t border-slate-200/80 px-4 py-3 md:hidden dark:border-slate-700/80">
+              <div className="flex flex-col gap-1">
+                {navItems.map((item) => (
+                  <NavItem key={item.to} {...item} onClick={() => setMobileMenuOpen(false)} />
+                ))}
+              </div>
+            </nav>
+          )}
         </header>
       )}
 
       {/* Main Content */}
-      <main className={`mx-auto max-w-7xl px-4 ${isTestPage ? 'py-4' : 'py-8'}`}>
+      <main className={`mx-auto min-w-0 max-w-7xl px-4 ${isTestPage ? 'py-4' : 'py-8'}`}>
         <Suspense fallback={<LoadingSpinner />}>
           <Routes>
             <Route path="/" element={<Start />} />

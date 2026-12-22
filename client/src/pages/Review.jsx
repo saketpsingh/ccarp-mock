@@ -46,20 +46,24 @@ export default function Review() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-2 text-xl font-semibold">Review</h1>
-        {FILTERS.map(([k, label]) => (
-          <button key={k} onClick={() => { setFilter(k); setPage(1); }} className={filter === k ? 'btn-primary !py-1' : 'btn-secondary !py-1'}>
-            {label} ({counts[k]})
-          </button>
-        ))}
-        {cats.length > 1 && (
-          <select className="input !py-1" value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }}>
-            <option value="">All categories</option>
-            {cats.map((c) => <option key={c}>{c}</option>)}
-          </select>
-        )}
-        <Link className="btn-secondary ml-auto !py-1" to={`/result/${attempt.id}`}>Back to result</Link>
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h1 className="text-xl font-semibold">Review</h1>
+          <Link className="btn-secondary !py-1" to={`/result/${attempt.id}`}>Back to result</Link>
+        </div>
+        <div className="flex min-w-0 flex-wrap gap-2">
+          {FILTERS.map(([k, label]) => (
+            <button key={k} onClick={() => { setFilter(k); setPage(1); }} className={filter === k ? 'btn-primary !py-1 text-sm' : 'btn-secondary !py-1 text-sm'}>
+              {label} ({counts[k]})
+            </button>
+          ))}
+          {cats.length > 1 && (
+            <select className="input !py-1 text-sm min-w-0 max-w-full sm:max-w-[200px]" value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }}>
+              <option value="">All categories</option>
+              {cats.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          )}
+        </div>
       </div>
 
       {!shown.length && <p className="text-slate-500">No questions match this filter.</p>}

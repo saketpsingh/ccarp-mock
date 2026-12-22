@@ -127,19 +127,21 @@ export default function Start() {
       {/* Active Test Banner */}
       {active && (
         <div className="animate-fade-in rounded-xl border-2 border-amber-400 bg-amber-50 p-4 dark:border-amber-500 dark:bg-amber-900/20">
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-200 dark:bg-amber-800">
-              <svg className="h-5 w-5 text-amber-700 dark:text-amber-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-200 dark:bg-amber-800">
+                <svg className="h-5 w-5 text-amber-700 dark:text-amber-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="font-semibold text-amber-800 dark:text-amber-200">Test in Progress</h3>
+                <p className="text-sm text-amber-700 dark:text-amber-300">{active.questions.length} questions</p>
+              </div>
             </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-amber-800 dark:text-amber-200">Test in Progress</h3>
-              <p className="text-sm text-amber-700 dark:text-amber-300">{active.questions.length} questions</p>
-            </div>
-            <div className="flex gap-2">
-              <Link to="/test" className="btn-primary">Resume</Link>
-              <button className="btn-secondary" onClick={() => { clearSession(); setActive(null); }}>Discard</button>
+            <div className="flex gap-2 sm:ml-auto">
+              <Link to="/test" className="btn-primary flex-1 text-center sm:flex-none">Resume</Link>
+              <button className="btn-secondary flex-1 sm:flex-none" onClick={() => { clearSession(); setActive(null); }}>Discard</button>
             </div>
           </div>
         </div>
@@ -177,10 +179,10 @@ export default function Start() {
         <div className="space-y-4">
           <h2 className="font-semibold text-slate-800 dark:text-white">Configure Your Test</h2>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block">
+          <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+            <label className="block min-w-0">
               <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Category</span>
-              <select className="input mt-1.5 w-full" value={category} onChange={(e) => setCategory(e.target.value)}>
+              <select className="input mt-1.5 w-full min-w-0" value={category} onChange={(e) => setCategory(e.target.value)}>
                 <option value="">All categories</option>
                 {setup.categories.map((c) => (
                   <option key={c.name} value={c.name}>{c.name} ({c.count})</option>

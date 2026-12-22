@@ -57,16 +57,18 @@ export default function Admin() {
   const bank = banks.find((b) => b.id === sel);
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <h1 className="text-xl font-semibold">Admin</h1>
       {msg && <p className={`rounded-md border p-3 text-sm ${msg.ok ? 'border-green-500 bg-green-50 dark:bg-green-950' : 'border-red-500 bg-red-50 dark:bg-red-950'}`}>{msg.text}</p>}
 
       <ExamSettings />
 
-      <div className="card flex flex-wrap items-center gap-3">
-        <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="text-sm" onChange={(e) => upload(e.target.files[0])} disabled={busy} />
-        <button className="btn-secondary" onClick={rescan} disabled={busy}>Rescan PDF folder</button>
-        <button className="btn-secondary ml-auto" onClick={() => clearBm(null)} disabled={busy}>Clear all bookmarks</button>
+      <div className="card space-y-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="w-full text-sm sm:w-auto" onChange={(e) => upload(e.target.files[0])} disabled={busy} />
+          <button className="btn-secondary w-full sm:w-auto" onClick={rescan} disabled={busy}>Rescan PDF folder</button>
+          <button className="btn-secondary w-full sm:ml-auto sm:w-auto" onClick={() => clearBm(null)} disabled={busy}>Clear all bookmarks</button>
+        </div>
         {busy && <span className="text-sm text-slate-500">Working…</span>}
       </div>
 
@@ -235,20 +237,22 @@ function BankDetail({ bank }) {
       </div>
 
       <div className="card space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="mr-2 font-semibold">Questions ({res.total})</h2>
-          <input className="input flex-1" placeholder="Search question, option or explanation…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
-          <select className="input" value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }}>
-            <option value="">All categories</option>
-            {Object.entries(bank.categories).map(([c, n]) => <option key={c} value={c}>{c} ({n})</option>)}
-          </select>
+        <div className="min-w-0 space-y-2">
+          <h2 className="font-semibold">Questions ({res.total})</h2>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input className="input min-w-0 w-full sm:flex-1" placeholder="Search question, option or explanation…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+            <select className="input min-w-0 w-full sm:w-auto sm:max-w-[280px]" value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }}>
+              <option value="">All categories</option>
+              {Object.entries(bank.categories).map(([c, n]) => <option key={c} value={c}>{c} ({n})</option>)}
+            </select>
+          </div>
         </div>
         <div className="space-y-3">
           {res.questions.map((x) => (
             <div key={x.id} className="rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
               {/* Question Header */}
               <button
-                className="flex w-full items-start gap-3 p-4 text-left hover:bg-slate-50 dark:hover:bg-slate-750"
+                className="flex w-full items-start gap-3 p-4 text-left hover:bg-slate-50 dark:hover:bg-slate-700"
                 onClick={() => setOpen(open === x.id ? null : x.id)}
               >
                 <span className="shrink-0 rounded bg-indigo-100 px-2 py-1 font-mono text-xs font-medium text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200">

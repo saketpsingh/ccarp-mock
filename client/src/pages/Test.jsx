@@ -177,13 +177,13 @@ function TestRunner({ session }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div className="min-w-0 space-y-4">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           <Stat label="Total" value={s.total} />
-          <Stat label="Attempted" value={s.attempted} />
-          <Stat label="Remaining" value={s.remaining} />
-          <Stat label="Score" value={`${s.score} / ${maxScore(s.total)}`} />
-          <Stat label="Time left" value={fmtDuration(remainingMs)} warn={remainingMs < 5 * 60_000} />
+          <Stat label="Done" value={s.attempted} />
+          <Stat label="Left" value={s.remaining} />
+          <Stat label="Score" value={`${s.score}/${maxScore(s.total)}`} />
+          <Stat label="Time" value={fmtDuration(remainingMs)} warn={remainingMs < 5 * 60_000} />
         </div>
 
         <div className="card">
@@ -200,12 +200,12 @@ function TestRunner({ session }) {
 
           <QuestionCard q={q} selection={selection} locked={!!answer} onPick={onPick} onMatrix={onMatrix} onSubmit={submitDraft} />
 
-          <div className="mt-6 flex items-center gap-2 border-t border-slate-200 pt-4 dark:border-slate-700">
-            <button className="btn-secondary" disabled={idx === 0} onClick={() => goto(idx - 1)}>← Previous</button>
-            <button className="btn-secondary" disabled={idx === qs.length - 1} onClick={() => goto(idx + 1)}>Next →</button>
-            <button className="btn-danger ml-auto" onClick={confirmFinish}>Finish test</button>
+          <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4 dark:border-slate-700">
+            <button className="btn-secondary text-sm" disabled={idx === 0} onClick={() => goto(idx - 1)}>← Prev</button>
+            <button className="btn-secondary text-sm" disabled={idx === qs.length - 1} onClick={() => goto(idx + 1)}>Next →</button>
+            <button className="btn-danger ml-auto text-sm" onClick={confirmFinish}>Finish</button>
           </div>
-          <p className="mt-3 text-xs text-slate-500">Shortcuts: ← / → navigate · A–{String.fromCharCode(64 + Math.max(q.options.length, 1))} choose · Enter submits multi-answer</p>
+          <p className="mt-3 hidden text-xs text-slate-500 sm:block">Shortcuts: ← / → navigate · A–{String.fromCharCode(64 + Math.max(q.options.length, 1))} choose · Enter submits multi-answer</p>
         </div>
       </div>
 
