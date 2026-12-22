@@ -17,12 +17,23 @@ const INDEX_FILE = path.join(DATA_DIR, 'index.json');
 const BOOKMARKS_FILE = path.join(DATA_DIR, 'bookmarks.json');
 const CACHE_SIZE = 5;
 
+// Read-only mode for serverless environments (Vercel)
+const READ_ONLY = process.env.VERCEL === '1' || process.env.READ_ONLY === '1';
+
 // ---- helpers -------------------------------------------------------------------------
 async function atomicWrite(file, data) {
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(data));
-  await fs.rename(tmp, file);
+  if (READ_ONLY) {
+    console.warn(`[storage] Skipping write (read-only mode): ${path.basename(file)}`);
+    return;
+  }
+  try {
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    const tmp = `${file}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+    await fs.writeFile(tmp, JSON.stringify(data));
+    await fs.rename(tmp, file);
+  } catch (e) {
+    console.warn(`[storage] Write failed (${e.code}): ${path.basename(file)}`);
+  }
 }
 
 async function readJson(file, fallback) {

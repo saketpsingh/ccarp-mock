@@ -1,6 +1,5 @@
 node_modules
 client/dist
-server/data
 scripts/*.json
 scripts/*.txt
 *.log
@@ -9,3 +8,6 @@ images/
 
 # Keep docs folder but ignore PDFs (user adds their own)
 docs/*.pdf
+
+# Server data - commit pre-parsed banks, ignore runtime files
+server/data/bookmarks.json
