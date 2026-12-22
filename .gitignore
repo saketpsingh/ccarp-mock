@@ -1,0 +1,9 @@
+node_modules
+client/dist
+server/data
+scripts/*.json
+scripts/*.txt
+*.log
+.claude
+docs/
+images/
