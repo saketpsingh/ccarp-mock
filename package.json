@@ -3,9 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "description": "Mock test app for CCAR-P exam preparation",
-  "engines": {
-    "node": "18.x"
-  },
   "scripts": {
     "install:all": "npm install && npm --prefix server install && npm --prefix client install",
     "dev:server": "npm --prefix server run dev",
