@@ -5,5 +5,7 @@ scripts/*.json
 scripts/*.txt
 *.log
 .claude
-docs/
 images/
+
+# Keep docs folder but ignore PDFs (user adds their own)
+docs/*.pdf
