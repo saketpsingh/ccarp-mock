@@ -4,7 +4,7 @@
   "private": true,
   "description": "Mock test app for CCAR-P exam preparation",
   "engines": {
-    "node": "20.x"
+    "node": "26.x"
   },
   "scripts": {
     "install:all": "npm install && npm --prefix server install && npm --prefix client install",
