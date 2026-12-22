@@ -4,6 +4,11 @@
   "outputDirectory": "client/dist",
   "installCommand": "npm run install:all",
   "framework": null,
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "server/**"
+    }
+  },
   "rewrites": [
     {
       "source": "/api/:path*",
