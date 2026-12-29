@@ -17,9 +17,14 @@ async function req(method, url, body) {
 }
 
 export const api = {
-  setup: () => req('GET', '/api/test/setup'),
-  testQuestions: ({ category, questionType, bookmarked }) => {
+  setup: (bankId) => {
     const p = new URLSearchParams();
+    if (bankId) p.set('bankId', bankId);
+    return req('GET', `/api/test/setup?${p}`);
+  },
+  testQuestions: ({ category, questionType, bookmarked, bankId }) => {
+    const p = new URLSearchParams();
+    if (bankId) p.set('bankId', bankId);
     if (category) p.set('category', category);
     if (questionType) p.set('questionType', questionType);
     if (bookmarked) p.set('bookmarked', '1');

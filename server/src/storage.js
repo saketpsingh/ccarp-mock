@@ -19,7 +19,7 @@ const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const CACHE_SIZE = 5;
 
 // Read-only mode for serverless environments (Vercel)
-const READ_ONLY = process.env.VERCEL === '1' || process.env.READ_ONLY === '1';
+export const READ_ONLY = process.env.VERCEL === '1' || process.env.READ_ONLY === '1';
 
 // ---- helpers -------------------------------------------------------------------------
 async function atomicWrite(file, data) {

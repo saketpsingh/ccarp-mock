@@ -4,6 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as storage from './storage.js';
+import { READ_ONLY } from './storage.js';
 import { importPdf, scanDir, PDF_DIR } from './importer.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -23,7 +24,7 @@ export function createApp() {
   api.get('/banks', wrap(async (req, res) => {
     const banks = await storage.listBanks();
     const defaultBankId = await storage.getDefaultBankId();
-    res.json({ banks, defaultBankId: defaultBankId || banks[0]?.id || null });
+    res.json({ banks, defaultBankId: defaultBankId || banks[0]?.id || null, readOnly: READ_ONLY });
   }));
 
   api.get('/banks/:id', wrap(async (req, res) => {
@@ -67,9 +68,17 @@ export function createApp() {
   api.post('/rescan', wrap(async (req, res) => res.json(await scanDir())));
 
   // ---- test --------------------------------------------------------------------------
-  // The test always runs on the FIRST bank.
+  // Helper to get bank by ID or fall back to default
+  async function getTestBank(bankId) {
+    if (bankId) {
+      const bank = await storage.getBank(bankId);
+      if (bank) return bank;
+    }
+    return storage.getFirstBank();
+  }
+
   api.get('/test/setup', wrap(async (req, res) => {
-    const bank = await storage.getFirstBank();
+    const bank = await getTestBank(req.query.bankId);
     if (!bank) return res.json({ bank: null, categories: [], bookmarked: 0 });
     const categories = {};
     const typeCounts = { single: 0, multiple: 0, matrix: 0 };
@@ -87,7 +96,7 @@ export function createApp() {
   }));
 
   api.get('/test/questions', wrap(async (req, res) => {
-    const bank = await storage.getFirstBank();
+    const bank = await getTestBank(req.query.bankId);
     if (!bank) return res.status(404).json({ error: 'No question bank imported yet' });
     let list = bank.questions;
     if (req.query.category) list = list.filter((q) => catOf(q) === req.query.category);

@@ -3,10 +3,19 @@ import { api } from '../lib/api.js';
 import { EXAM } from '../lib/config.js';
 
 const PAGE = 15;
+const DEFAULT_BANK_KEY = 'mocktest.defaultBankId';
+
+function getStoredDefaultBank() {
+  try { return localStorage.getItem(DEFAULT_BANK_KEY); } catch { return null; }
+}
+
+function setStoredDefaultBank(id) {
+  try { localStorage.setItem(DEFAULT_BANK_KEY, id); } catch { /* ignore */ }
+}
 
 export default function Admin() {
   const [banks, setBanks] = useState(null);
-  const [defaultBankId, setDefaultBankId] = useState(null);
+  const [defaultBankId, setDefaultBankId] = useState(() => getStoredDefaultBank());
   const [sel, setSel] = useState(null); // selected bank id for viewing details
   const [msg, setMsg] = useState(null); // { ok, text }
   const [busy, setBusy] = useState(false);
@@ -15,8 +24,13 @@ export default function Admin() {
   const refresh = useCallback(async () => {
     const data = await api.banks();
     setBanks(data.banks);
-    setDefaultBankId(data.defaultBankId);
-    setSel((s) => (data.banks.some((b) => b.id === s) ? s : data.defaultBankId || data.banks[0]?.id || null));
+    // Use localStorage value if set, otherwise fall back to server's default
+    const storedDefault = getStoredDefaultBank();
+    const effectiveDefault = (storedDefault && data.banks.some((b) => b.id === storedDefault))
+      ? storedDefault
+      : data.defaultBankId || data.banks[0]?.id || null;
+    setDefaultBankId(effectiveDefault);
+    setSel((s) => (data.banks.some((b) => b.id === s) ? s : effectiveDefault));
   }, []);
   useEffect(() => { refresh().catch((e) => setMsg({ ok: false, text: e.message })); }, [refresh]);
 
@@ -51,9 +65,12 @@ export default function Admin() {
   });
 
   const setDefault = (b) => run(async () => {
-    await api.setDefaultBank(b.id);
+    // Save to localStorage immediately (works even in read-only mode)
+    setStoredDefaultBank(b.id);
+    setDefaultBankId(b.id);
+    // Also try to save to server (will be skipped in read-only mode)
+    await api.setDefaultBank(b.id).catch(() => {});
     setMsg({ ok: true, text: `"${b.name}" is now the default bank for tests` });
-    await refresh();
   });
 
   const clearBm = (bankId) => window.confirm(bankId ? 'Clear bookmarks for this bank?' : 'Clear ALL bookmarks?') && run(async () => {

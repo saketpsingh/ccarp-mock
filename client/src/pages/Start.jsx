@@ -5,6 +5,11 @@ import { EXAM, getEffectiveDuration } from '../lib/config.js';
 import { shuffle } from '../lib/scoring.js';
 import { clearSession, getSession, startSession } from '../lib/session.js';
 
+const DEFAULT_BANK_KEY = 'mocktest.defaultBankId';
+function getStoredDefaultBank() {
+  try { return localStorage.getItem(DEFAULT_BANK_KEY); } catch { return null; }
+}
+
 export default function Start() {
   const nav = useNavigate();
   const [setup, setSetup] = useState(null);
@@ -21,7 +26,8 @@ export default function Start() {
   });
 
   useEffect(() => {
-    api.setup().then(setSetup).catch((e) => setError(e.message));
+    const bankId = getStoredDefaultBank();
+    api.setup(bankId).then(setSetup).catch((e) => setError(e.message));
   }, []);
 
   async function start() {
@@ -29,7 +35,8 @@ export default function Start() {
     if (active && !window.confirm('A test is in progress. Starting a new one discards it. Continue?')) return;
     setBusy(true);
     try {
-      const data = await api.testQuestions({ category, questionType, bookmarked: onlyBm });
+      const bankId = getStoredDefaultBank();
+      const data = await api.testQuestions({ category, questionType, bookmarked: onlyBm, bankId });
       if (!data.questions.length) {
         setError(onlyBm ? 'No bookmarked questions match this selection.' : 'No questions found for this selection.');
         return;
