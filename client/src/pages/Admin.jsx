@@ -64,14 +64,14 @@ export default function Admin() {
     await refresh();
   });
 
-  const setDefault = (b) => run(async () => {
-    // Save to localStorage immediately (works even in read-only mode)
+  const setDefault = (b) => {
+    // Save to localStorage immediately (no loading state needed)
     setStoredDefaultBank(b.id);
     setDefaultBankId(b.id);
-    // Also try to save to server (will be skipped in read-only mode)
-    await api.setDefaultBank(b.id).catch(() => {});
     setMsg({ ok: true, text: `"${b.name}" is now the default bank for tests` });
-  });
+    // Fire-and-forget server save (will be skipped in read-only mode anyway)
+    api.setDefaultBank(b.id).catch(() => {});
+  };
 
   const clearBm = (bankId) => window.confirm(bankId ? 'Clear bookmarks for this bank?' : 'Clear ALL bookmarks?') && run(async () => {
     await api.clearBookmarks(bankId);
