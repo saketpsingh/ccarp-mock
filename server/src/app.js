@@ -20,7 +20,11 @@ export function createApp() {
   api.get('/health', (req, res) => res.json({ ok: true, pdfDir: PDF_DIR }));
 
   // ---- banks -------------------------------------------------------------------------
-  api.get('/banks', wrap(async (req, res) => res.json(await storage.listBanks())));
+  api.get('/banks', wrap(async (req, res) => {
+    const banks = await storage.listBanks();
+    const defaultBankId = await storage.getDefaultBankId();
+    res.json({ banks, defaultBankId: defaultBankId || banks[0]?.id || null });
+  }));
 
   api.get('/banks/:id', wrap(async (req, res) => {
     const bank = await storage.getBank(req.params.id);
@@ -45,6 +49,11 @@ export function createApp() {
 
   api.delete('/banks/:id', wrap(async (req, res) => {
     const ok = await storage.deleteBank(req.params.id);
+    res.status(ok ? 200 : 404).json({ ok });
+  }));
+
+  api.post('/banks/:id/set-default', wrap(async (req, res) => {
+    const ok = await storage.setDefaultBank(req.params.id);
     res.status(ok ? 200 : 404).json({ ok });
   }));
 

@@ -29,7 +29,7 @@ export default function Search() {
   const [expanded, setExpanded] = useState(null);
 
   useEffect(() => {
-    api.banks().then(setBanks).catch(() => {});
+    api.banks().then((data) => setBanks(data.banks || [])).catch(() => {});
     api.categories().then(setCategories).catch(() => {});
   }, []);
 

@@ -15,6 +15,7 @@ export const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(here, '..
 const BANKS_DIR = path.join(DATA_DIR, 'banks');
 const INDEX_FILE = path.join(DATA_DIR, 'index.json');
 const BOOKMARKS_FILE = path.join(DATA_DIR, 'bookmarks.json');
+const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const CACHE_SIZE = 5;
 
 // Read-only mode for serverless environments (Vercel)
@@ -85,6 +86,11 @@ export async function getBank(id) {
 }
 
 export async function getFirstBank() {
+  const defaultId = await getDefaultBankId();
+  if (defaultId) {
+    const bank = await getBank(defaultId);
+    if (bank) return bank;
+  }
   const [first] = await listBanks();
   return first ? getBank(first.id) : null;
 }
@@ -130,6 +136,23 @@ export async function deleteBank(id) {
       delete bm[id];
       await atomicWrite(BOOKMARKS_FILE, bm);
     }
+    return true;
+  });
+}
+
+export async function getDefaultBankId() {
+  const settings = await readJson(SETTINGS_FILE, {});
+  return settings.defaultBankId || null;
+}
+
+export async function setDefaultBank(id) {
+  if (!safeId(id)) return false;
+  return exclusive(async () => {
+    const index = await readJson(INDEX_FILE, []);
+    if (!index.some((b) => b.id === id)) return false;
+    const settings = await readJson(SETTINGS_FILE, {});
+    settings.defaultBankId = id;
+    await atomicWrite(SETTINGS_FILE, settings);
     return true;
   });
 }

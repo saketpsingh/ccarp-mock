@@ -29,6 +29,7 @@ export const api = {
   bank: (id) => req('GET', `/api/banks/${id}`),
   bankQuestions: (id, params) => req('GET', `/api/banks/${id}/questions?${new URLSearchParams(params)}`),
   deleteBank: (id) => req('DELETE', `/api/banks/${id}`),
+  setDefaultBank: (id) => req('POST', `/api/banks/${id}/set-default`),
   upload: (file) => {
     const fd = new FormData();
     fd.append('file', file);

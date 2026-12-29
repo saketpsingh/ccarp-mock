@@ -6,15 +6,17 @@ const PAGE = 15;
 
 export default function Admin() {
   const [banks, setBanks] = useState(null);
-  const [sel, setSel] = useState(null); // selected bank id
+  const [defaultBankId, setDefaultBankId] = useState(null);
+  const [sel, setSel] = useState(null); // selected bank id for viewing details
   const [msg, setMsg] = useState(null); // { ok, text }
   const [busy, setBusy] = useState(false);
   const fileRef = useRef(null);
 
   const refresh = useCallback(async () => {
-    const list = await api.banks();
-    setBanks(list);
-    setSel((s) => (list.some((b) => b.id === s) ? s : list[0]?.id || null));
+    const data = await api.banks();
+    setBanks(data.banks);
+    setDefaultBankId(data.defaultBankId);
+    setSel((s) => (data.banks.some((b) => b.id === s) ? s : data.defaultBankId || data.banks[0]?.id || null));
   }, []);
   useEffect(() => { refresh().catch((e) => setMsg({ ok: false, text: e.message })); }, [refresh]);
 
@@ -48,6 +50,12 @@ export default function Admin() {
     await refresh();
   });
 
+  const setDefault = (b) => run(async () => {
+    await api.setDefaultBank(b.id);
+    setMsg({ ok: true, text: `"${b.name}" is now the default bank for tests` });
+    await refresh();
+  });
+
   const clearBm = (bankId) => window.confirm(bankId ? 'Clear bookmarks for this bank?' : 'Clear ALL bookmarks?') && run(async () => {
     await api.clearBookmarks(bankId);
     setMsg({ ok: true, text: 'Bookmarks cleared' });
@@ -78,10 +86,10 @@ export default function Admin() {
             <tr>{['', 'Name', 'Questions', 'Parser', 'Warnings', 'Imported', ''].map((h, i) => <th key={i} className="px-3 py-2">{h}</th>)}</tr>
           </thead>
           <tbody>
-            {banks.map((b, i) => (
+            {banks.map((b) => (
               <tr key={b.id} className="border-t border-slate-200 dark:border-slate-700">
-                <td className="px-3 py-2"><input type="radio" checked={sel === b.id} onChange={() => setSel(b.id)} aria-label="Select bank" /></td>
-                <td className="px-3 py-2 font-medium">{b.name}{i === 0 && <span className="ml-2 rounded bg-indigo-100 px-1.5 py-0.5 text-xs text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200">used for tests</span>}</td>
+                <td className="px-3 py-2"><input type="radio" checked={b.id === defaultBankId} onChange={() => b.id !== defaultBankId && setDefault(b)} disabled={busy} aria-label="Select bank for tests" /></td>
+                <td className="px-3 py-2 font-medium">{b.name}{b.id === defaultBankId && <span className="ml-2 rounded bg-indigo-100 px-1.5 py-0.5 text-xs text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200">used for tests</span>}</td>
                 <td className="px-3 py-2">{b.questionCount}</td>
                 <td className="px-3 py-2">{b.parser}</td>
                 <td className="px-3 py-2">{b.warningCount}</td>
